@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utah Trail Ride Simulator | Evan Irizarry</title>
+<style>
+  :root {
+    --rock: #b4532a;
+    --rock-dark: #8c3b1f;
+    --sand: #f6efe6;
+    --ink: #2e2a26;
+    --good: #3a7d44;
+    --warn: #d98e04;
+    --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+  }
+  header {
+    background: var(--rock-dark);
+    color: #fff;
+    text-align: center;
+    padding: 24px 16px 14px;
+  }
+  header h1 { margin: 0; font-size: 2em; }
+  header p { margin: 6px 0 10px; color: #f6d9c4; }
+  header a { color: #fff; margin: 0 10px; font-weight: bold; }
+  main {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  h2 { margin-top: 0; color: var(--rock-dark); font-size: 1.2em; }
+  label { display: block; font-weight: bold; margin: 12px 0 4px; }
+  select, input[type=range] { width: 100%; }
+  select { padding: 6px; font-size: 1em; }
+  .val { float: right; font-weight: normal; color: var(--rock); }
+  .trail-info { font-size: .9em; background: var(--sand); padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+  button {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #fff;
+    background: var(--rock);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--rock-dark); }
+  button:disabled { background: #aaa; cursor: default; }
+  #profile { width: 100%; height: 150px; display: block; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .meter span { font-size: .85em; font-weight: bold; }
+  .bar { height: 12px; background: #e9dccb; border-radius: 6px; overflow: hidden; margin-top: 3px; }
+  .fill { height: 100%; width: 100%; background: var(--good); transition: width .3s, background .3s; }
+  #log {
+    height: 220px;
+    overflow-y: auto;
+    background: var(--ink);
+    color: #f6efe6;
+    font-family: Consolas, monospace;
+    font-size: .9em;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  #log div { margin-bottom: 4px; }
+  .ev-good { color: #9fe0a8; }
+  .ev-warn { color: #ffd36b; }
+  .ev-bad  { color: #ff9b94; }
+  #result { display: none; margin-top: 14px; text-align: center; }
+  #result .grade { font-size: 2.4em; font-weight: bold; color: var(--rock-dark); }
+  #history { font-size: .9em; padding-left: 18px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Utah Trail Ride Simulator</h1>
+  <p>Plan a ride, then see if you make it back before the water runs out.</p>
+  <a href="scratch.html">&larr; Back to Mountain Biking in Utah</a>
+  <a href="index.html">Home</a>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Plan your ride</h2>
+
+    <label for="trail">Trail</label>
+    <select id="trail"></select>
+    <div class="trail-info" id="trailInfo"></div>
+
+    <label for="season">Season</label>
+    <select id="season">
+      <option value="spring">Spring</option>
+      <option value="summer">Summer</option>
+      <option value="fall" selected>Fall</option>
+      <option value="winter">Winter</option>
+    </select>
+
+    <label for="start">Start time</label>
+    <select id="start">
+      <option value="6">6:00 AM</option>
+      <option value="9" selected>9:00 AM</option>
+      <option value="12">12:00 PM</option>
+      <option value="16">4:00 PM</option>
+    </select>
+
+    <label for="fitness">Fitness <span class="val" id="fitnessVal"></span></label>
+    <input type="range" id="fitness" min="1" max="10" value="6">
+
+    <label for="water">Water (liters) <span class="val" id="waterVal"></span></label>
+    <input type="range" id="water" min="0.5" max="4" step="0.5" value="2">
+
+    <label for="psi">Tire pressure (psi) <span class="val" id="psiVal"></span></label>
+    <input type="range" id="psi" min="18" max="35" value="25">
+
+    <button id="go">Start ride</button>
+  </section>
+
+  <section class="card">
+    <h2>2. On the trail</h2>
+    <svg id="profile" viewBox="0 0 600 150" preserveAspectRatio="none"></svg>
+
+    <div class="meters">
+      <div class="meter"><span>Energy</span><div class="bar"><div class="fill" id="energyBar"></div></div></div>
+      <div class="meter"><span>Water</span><div class="bar"><div class="fill" id="waterBar"></div></div></div>
+      <div class="meter"><span>Distance</span><div class="bar"><div class="fill" id="distBar" style="width:0"></div></div></div>
+    </div>
+
+    <div id="log"><div>Pick a trail and press Start ride.</div></div>
+
+    <div id="result">
+      <div class="grade" id="grade"></div>
+      <div id="summary"></div>
+    </div>
+
+    <h2 style="margin-top:18px">Ride history</h2>
+    <ol id="history"></ol>
+  </section>
+</main>
+
+<script>
+// Trail data: distance (mi), climbing (ft), technical difficulty 1-5, desert = hot & exposed
+const TRAILS = {
+  slickrock:  { name: "Slickrock Trail, Moab",     miles: 10.5, climb: 1400, tech: 5, desert: true,
+                profile: [0,30,10,45,20,55,25,60,35,40,50,30,45,20,10,0] },
+  porcupine:  { name: "Porcupine Rim, Moab",       miles: 14,   climb: 1000, tech: 4, desert: true,
+                profile: [80,85,95,90,80,70,65,55,50,40,35,25,20,12,5,0] },
+  corner:     { name: "Corner Canyon, Draper",     miles: 8,    climb: 1100, tech: 2, desert: false,
+                profile: [0,10,25,40,55,65,75,80,70,55,40,30,20,10,5,0] },
+  bobsled:    { name: "Bobsled, Salt Lake City",   miles: 5,    climb: 900,  tech: 3, desert: false,
+                profile: [0,20,40,60,80,90,95,85,65,45,30,15,8,4,2,0] },
+  gooseberry: { name: "Gooseberry Mesa, Hurricane", miles: 12,  climb: 800,  tech: 4, desert: true,
+                profile: [10,20,15,30,25,35,20,30,40,25,30,20,25,15,10,5] },
+  snowbasin:  { name: "Snowbasin: Needles to Base (gondola)", miles: 7, climb: 400, tech: 3, desert: false, gondola: true,
+                profile: [100,96,90,92,84,76,70,72,62,55,48,40,30,22,12,0] }
+};
+
+const $ = id => document.getElementById(id);
+const trailSel = $("trail");
+for (const [key, t] of Object.entries(TRAILS)) {
+  trailSel.add(new Option(t.name, key));
+}
+
+function stars(n) { return "&#9679;".repeat(n) + "&#9675;".repeat(5 - n); }
+
+function showTrail() {
+  const t = TRAILS[trailSel.value];
+  $("trailInfo").innerHTML =
+    `${t.miles} miles &middot; ${t.climb.toLocaleString()} ft climbing<br>` +
+    `Technical: ${stars(t.tech)} &middot; ${t.desert ? "Desert, little shade" : "Mountain, some shade"}` +
+    (t.gondola ? `<br>Lift-served: Needles Gondola to 8,700 ft (summer weekends)` : "");
+  drawProfile(t, -1);
+}
+
+function drawProfile(t, progress) {
+  const pts = t.profile.map((y, i) => [i * 600 / (t.profile.length - 1), 140 - y * 1.3]);
+  const line = pts.map(p => p.join(",")).join(" ");
+  let svg = `<polygon points="0,150 ${line} 600,150" fill="#c96a3d" opacity=".55"/>` +
+            `<polyline points="${line}" fill="none" stroke="#8c3b1f" stroke-width="3"/>`;
+  if (progress >= 0) {
+    const x = progress * 600;
+    const i = Math.min(pts.length - 2, Math.floor(progress * (pts.length - 1)));
+    const f = progress * (pts.length - 1) - i;
+    const y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+    svg += `<line x1="${x}" y1="0" x2="${x}" y2="150" stroke="#2e2a26" stroke-dasharray="4 4"/>` +
+           `<circle cx="${x}" cy="${y}" r="7" fill="#2e2a26"/>`;
+  }
+  $("profile").innerHTML = svg;
+}
+
+function syncLabels() {
+  $("fitnessVal").textContent = $("fitness").value + "/10";
+  $("waterVal").textContent = $("water").value + " L";
+  $("psiVal").textContent = $("psi").value + " psi";
+}
+
+["fitness", "water", "psi"].forEach(id => $(id).addEventListener("input", syncLabels));
+trailSel.addEventListener("change", showTrail);
+syncLabels();
+showTrail();
+
+function log(msg, cls) {
+  const d = document.createElement("div");
+  d.innerHTML = msg;
+  if (cls) d.className = cls;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function setBar(id, pct) {
+  const el = $(id);
+  pct = Math.max(0, Math.min(100, pct));
+  el.style.width = pct + "%";
+  if (id !== "distBar") {
+    el.style.background = pct > 50 ? "var(--good)" : pct > 20 ? "var(--warn)" : "var(--bad)";
+  }
+}
+
+function heatFactor(season, hour, desert) {
+  let heat = { spring: 1, summer: 2.2, fall: 1, winter: 0.6 }[season];
+  if (hour >= 12 && hour < 16) heat *= 1.5;
+  if (hour === 6) heat *= 0.75;
+  if (desert) heat *= 1.3;
+  return heat;
+}
+
+function rideStart() {
+  const t = TRAILS[trailSel.value];
+  const season = $("season").value;
+  const hour = +$("start").value;
+  const fitness = +$("fitness").value;
+  const waterStart = +$("water").value;
+  const psi = +$("psi").value;
+
+  const heat = heatFactor(season, hour, t.desert);
+  const steps = 16;
+  let energy = 100, water = waterStart, minutes = 0, flats = 0, crashes = 0, step = 0, dryWarned = false;
+
+  $("log").innerHTML = "";
+  $("result").style.display = "none";
+
+  // Lift-served trails only run in summer and fall
+  if (t.gondola && season === "winter") {
+    log("The gondola is running skiers, not bikes. Snowbasin's trails are under snow in winter.", "ev-bad");
+    log("Pick summer or fall to ride Snowbasin.", "ev-warn");
+    return;
+  }
+  $("go").disabled = true;
+  log(`Starting ${t.name} at ${$("start").selectedOptions[0].text} in ${season}.`);
+  if (season === "winter" && !t.desert) log("Heads up: northern trails are often snowy or muddy in winter.", "ev-warn");
+  if (t.gondola) {
+    log("Loaded the bike on the Needles Gondola and rode up to 8,700 ft.", "ev-good");
+    if (season === "spring") { log("Spring at Snowbasin: upper trails often hold snow until July. Expect mud.", "ev-warn"); }
+    if (hour === 6) { log("The gondola doesn't open until mid-morning, so you climbed up yourself.", "ev-warn"); energy -= 30; }
+  }
+  if (season === "summer" && t.desert && hour >= 12) log("Midday summer in the desert. This is going to hurt.", "ev-bad");
+
+  const timer = setInterval(() => {
+    step++;
+    const progress = step / steps;
+    const climbing = t.profile[step] > t.profile[step - 1];
+    const segMiles = t.miles / steps;
+
+    // Pace: fitness and technical difficulty set speed (mph)
+    let mph = 4 + fitness * 0.6 - t.tech * 0.5 - (climbing ? 1.5 : -1);
+    mph = Math.max(2.5, mph);
+    minutes += segMiles / mph * 60;
+
+    // Energy and water use
+    energy -= (climbing ? 6 : 2.5) * (1.4 - fitness * 0.07) * (0.8 + heat * 0.2);
+    const need = 0.06 * heat * (climbing ? 1.4 : 0.8);
+    water -= need;
+    if (water <= 0) { water = 0; energy -= 5 * heat; }
+
+    // Random events, influenced by your choices
+    const r = Math.random();
+    const flatChance = 0.03 + (psi < 21 ? 0.07 : 0) + (psi > 31 ? 0.03 : 0) + t.tech * 0.01;
+    const crashChance = 0.02 + (psi > 31 ? 0.05 : 0) + t.tech * 0.012 + (energy < 30 ? 0.06 : 0);
+    if (r < flatChance) {
+      flats++; minutes += 15;
+      log(`Mile ${(progress * t.miles).toFixed(1)}: Flat tire! 15 minutes to patch it.` +
+          (psi < 21 ? " (Pressure was too low.)" : ""), "ev-bad");
+    } else if (r < flatChance + crashChance) {
+      crashes++; energy -= 10; minutes += 8;
+      log(`Mile ${(progress * t.miles).toFixed(1)}: Washed out on a ${psi > 31 ? "bouncy, overinflated" : "loose"} section. Scraped but OK.`, "ev-bad");
+    } else if (r > 0.9) {
+      energy += 6;
+      log(`Mile ${(progress * t.miles).toFixed(1)}: Stopped for the view. Worth it.`, "ev-good");
+    } else if (climbing && energy < 40) {
+      log(`Mile ${(progress * t.miles).toFixed(1)}: Legs are burning on this climb...`, "ev-warn");
+    } else if (!climbing && t.profile[step] < t.profile[step - 1] - 8) {
+      log(`Mile ${(progress * t.miles).toFixed(1)}: Flowing descent!`, "ev-good");
+    }
+    if (water === 0 && !dryWarned) {
+      log("Out of water. Energy is dropping fast.", "ev-bad");
+      dryWarned = true;
+    }
+
+    setBar("energyBar", energy);
+    setBar("waterBar", water / waterStart * 100);
+    setBar("distBar", progress * 100);
+    drawProfile(t, progress);
+
+    if (energy <= 0) {
+      clearInterval(timer);
+      finish(false, t, minutes, flats, crashes, water, energy, progress);
+    } else if (step >= steps) {
+      clearInterval(timer);
+      finish(true, t, minutes, flats, crashes, water, energy, 1);
+    }
+  }, 450);
+}
+
+function finish(done, t, minutes, flats, crashes, water, energy, progress) {
+  $("go").disabled = false;
+  const time = `${Math.floor(minutes / 60)}h ${Math.round(minutes % 60)}m`;
+  let score = 0, grade;
+  if (done) {
+    score = 50 + energy * 0.3 + Math.min(water, 1) * 10 - flats * 8 - crashes * 6 + t.tech * 3;
+    grade = score >= 80 ? "Epic ride" : score >= 60 ? "Solid ride" : "Survived";
+    log(`Finished ${t.name} in ${time}.`, "ev-good");
+  } else {
+    grade = "Bonked";
+    log(`Out of energy at mile ${(progress * t.miles).toFixed(1)}. Time to walk the bike out.`, "ev-bad");
+  }
+  $("grade").textContent = grade;
+  $("summary").innerHTML =
+    `${done ? "Finished" : "Stopped"} in ${time} &middot; ${flats} flat${flats === 1 ? "" : "s"} &middot; ` +
+    `${crashes} crash${crashes === 1 ? "" : "es"} &middot; ${water.toFixed(1)} L water left`;
+  $("result").style.display = "block";
+
+  const li = document.createElement("li");
+  li.textContent = `${t.name}: ${grade} (${time})`;
+  $("history").prepend(li);
+}
+
+$("go").addEventListener("click", rideStart);
+</script>
+</body>
+</html>

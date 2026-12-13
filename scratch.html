@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mountain Biking in Utah | Evan Irizarry</title>
+    <link rel="stylesheet" href="css/scratch.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+    <div class="site-header" id="top">
+        <h1>Mountain Biking in Utah</h1>
+        <p class="tagline">Red rock, alpine singletrack, and why I keep coming back</p>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="about.html">R&eacute;sum&eacute;</a>
+            <a href="webapp.html">Trail Ride Simulator</a>
+        </nav>
+    </div>
+
+    <div class="jump-links">
+        Jump to:
+        <a href="#trails">Favorite trails</a>
+        <a href="#video">Video</a>
+        <a href="#data">Park data</a>
+        <a href="#tips">Riding tips</a>
+    </div>
+
+    <div class="intro">
+        <figure class="intro-photo">
+            <img src="assets/img/green-pond-trail.jpg" alt="Trail junction at the Green Pond trail marker at Snowbasin, with fall scrub oak and mountains behind">
+            <figcaption>The Green Pond trail at Snowbasin in the fall, one of my old rides.</figcaption>
+        </figure>
+        <div class="intro-text">
+            <h2>Why Utah?</h2>
+            <p>Utah has some of the most varied riding in the country. In the south, Moab's sandstone
+               feels like a giant natural skatepark. Up north along the Wasatch Front, trails like
+               Corner Canyon wind through scrub oak and aspen with views of the whole valley.</p>
+            <p>This page is a little tour of the riding I love: a few trails, a ride video, some data
+               on how busy Utah's outdoors have become, and a simulator I built to plan a ride.</p>
+        </div>
+    </div>
+
+    <div class="section" id="trails">
+        <h2>Favorite trails</h2>
+        <ol>
+            <li><strong>Slickrock Trail, Moab</strong>
+                <ul>
+                    <li>A loop of roughly 10.5 miles over Navajo sandstone</li>
+                    <li>Steep, grippy climbs and drops, marked by painted white dots</li>
+                    <li>Best in spring and fall, before the summer heat</li>
+                </ul>
+            </li>
+            <li><strong>Porcupine Rim, Moab</strong>
+                <ul>
+                    <li>Long, rocky descent with views over Castle Valley</li>
+                    <li>Usually ridden with a shuttle to the top</li>
+                </ul>
+            </li>
+            <li><strong>Snowbasin Resort, Huntsville</strong>
+                <ul>
+                    <li>Take the Needles Gondola up to about 8,700 feet</li>
+                    <li>Ride down through aspen groves on Needles, Last Chance and the Snowbasin Trail</li>
+                    <li>Lift-served on summer weekends, with a new bike park as of 2026</li>
+                </ul>
+            </li>
+            <li><strong>Corner Canyon, Draper</strong>
+                <ul>
+                    <li>A big network close to home, from flowy beginner loops to downhill lines</li>
+                    <li>Great after-class rides in the evening</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="section" id="video">
+        <h2>Ride along: Porcupine Rim</h2>
+        <p>BKXC's ride down one of Moab's classic trails shows what the terrain is really like.</p>
+        <div class="video-wrap">
+            <iframe src="https://www.youtube.com/embed/7je2RYtZNmA"
+                    title="Mountain Biking Porcupine Rim in Moab, Utah - Part 1"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <div class="section" id="data">
+        <h2>How busy are the parks?</h2>
+        <p>Most Moab rides start near Arches and Canyonlands, so park crowds matter. This interactive
+           Tableau dashboard by Alex McDaniel shows visits to the most-visited U.S. national parks
+           over time. Hover over the lines to explore.</p>
+        <div class="tableau-wrap">
+            <tableau-viz
+                src="https://public.tableau.com/views/NationalParksVisitation_17001480862160/VisitorstotheNationalParks"
+                width="100%" height="700" toolbar="bottom" hide-tabs>
+            </tableau-viz>
+        </div>
+    </div>
+
+    <div class="section" id="tips">
+        <h2>Riding tips for Utah</h2>
+        <div class="tip-grid">
+            <div class="tip">
+                <h3>Water</h3>
+                <p>The desert is dry. Bring more water than you think you need.</p>
+            </div>
+            <div class="tip">
+                <h3>Timing</h3>
+                <p>Ride early in summer. Spring and fall are the best seasons down south.</p>
+            </div>
+            <div class="tip">
+                <h3>Trail care</h3>
+                <p>Stay on the trail and off the cryptobiotic soil, which takes years to recover.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="site-footer">
+        <a href="#top">Back to top &uarr;</a>
+        <p>&copy; 2026 Evan Irizarry</p>
+    </div>
+</body>
+</html>
